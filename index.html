@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>📋 Inventario de Etiquetas · Panel de Control</title>
+  <style>
+    /* ===== VARIABLES & RESET ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    }
+
+    :root {
+      --bg: #f4f7fc;
+      --surface: #ffffff;
+      --primary: #1e3c72;
+      --primary-light: #2a5298;
+      --accent: #00b4d8;
+      --success: #2ecc71;
+      --warning: #f39c12;
+      --danger: #e74c3c;
+      --text: #1e293b;
+      --text-light: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 10px 25px -5px rgba(0,0,0,0.05), 0 8px 10px -6px rgba(0,0,0,0.02);
+      --radius-card: 20px;
+      --radius-element: 12px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 16px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .app-container {
+      max-width: 1400px;
+      width: 100%;
+    }
+
+    /* ===== HEADER ===== */
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+
+    h1 {
+      font-weight: 600;
+      font-size: 2rem;
+      background: linear-gradient(145deg, var(--primary), var(--primary-light));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    h1 i {
+      font-size: 2rem;
+    }
+
+    .stats-badge {
+      background: var(--surface);
+      padding: 10px 24px;
+      border-radius: 60px;
+      box-shadow: var(--shadow);
+      font-weight: 500;
+      display: flex;
+      gap: 20px;
+      border: 1px solid var(--border);
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-light);
+    }
+
+    .stat-value {
+      font-size: 1.8rem;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--primary);
+    }
+
+    /* ===== PANEL DE CONTROL ===== */
+    .control-panel {
+      background: var(--surface);
+      border-radius: var(--radius-card);
+      padding: 24px 28px;
+      margin-bottom: 30px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 20px;
+    }
+
+    .panel-title {
+      font-weight: 600;
+      font-size: 1.3rem;
+      margin-bottom: 16px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--primary);
+    }
+
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 16px;
+      width: 100%;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      min-width: 180px;
+    }
+
+    .input-group label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      color: var(--text-light);
+      margin-bottom: 5px;
+    }
+
+    .input-group input {
+      padding: 12px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-element);
+      font-size: 1rem;
+      transition: all 0.15s;
+      background: #fafbfc;
+    }
+
+    .input-group input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0,180,216,0.2);
+      background: white;
+    }
+
+    .btn {
+      border: none;
+      padding: 12px 24px;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      background: white;
+      border: 1px solid var(--border);
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+      box-shadow: 0 8px 14px -8px rgba(30,60,114,0.3);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-light);
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      background: #f8fafc;
+      border-color: var(--accent);
+    }
+
+    .btn-success {
+      background: var(--success);
+      border-color: var(--success);
+      color: white;
+    }
+
+    .btn-warning {
+      background: var(--warning);
+      border-color: var(--warning);
+      color: white;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: white;
+    }
+
+    .btn-sm {
+      padding: 8px 14px;
+      font-size: 0.85rem;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+      margin-left: auto;
+    }
+
+    /* ===== TABLA DE INVENTARIO ===== */
+    .inventory-section {
+      background: var(--surface);
+      border-radius: var(--radius-card);
+      padding: 8px 0 8px 0;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      overflow-x: auto;
+    }
+
+    .table-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .table-header h2 {
+      font-weight: 600;
+      font-size: 1.5rem;
+      color: var(--primary);
+    }
+
+    .inventory-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 800px;
+    }
+
+    .inventory-table th {
+      text-align: left;
+      padding: 18px 20px;
+      background: #f8fafd;
+      font-weight: 600;
+      color: var(--text-light);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .inventory-table td {
+      padding: 18px 20px;
+      border-bottom: 1px solid #edf2f7;
+      vertical-align: middle;
+    }
+
+    .inventory-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .product-cell {
+      font-weight: 600;
+    }
+
+    .tag-badge {
+      background: #eef2ff;
+      color: var(--primary);
+      padding: 4px 10px;
+      border-radius: 40px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      display: inline-block;
+    }
+
+    .stock-value {
+      font-weight: 700;
+      font-size: 1.2rem;
+    }
+
+    .stock-low {
+      color: var(--danger);
+    }
+
+    .stock-ok {
+      color: var(--success);
+    }
+
+    .action-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .qty-input {
+      width: 80px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      text-align: center;
+      font-weight: 500;
+    }
+
+    .empty-row td {
+      padding: 48px;
+      text-align: center;
+      color: var(--text-light);
+      font-style: italic;
+    }
+
+    .footer-actions {
+      padding: 20px 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 16px;
+    }
+
+    /* ===== UTILIDADES ===== */
+    .flex {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .gap-2 { gap: 12px; }
+    .mt-4 { margin-top: 20px; }
+    .text-right { text-align: right; }
+
+    /* Responsive */
+    @media (max-width: 700px) {
+      .control-panel { padding: 20px 16px; }
+      .form-row { flex-direction: column; align-items: stretch; }
+      .input-group { width: 100%; }
+      .action-buttons { margin-left: 0; justify-content: flex-end; }
+      .stats-badge { padding: 8px 16px; }
+      .stat-value { font-size: 1.4rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-container">
+  
+  <!-- CABECERA CON ESTADÍSTICAS -->
+  <header class="app-header">
+    <h1>
+      <span>🏷️ Etiquetario</span>
+    </h1>
+    <div class="stats-badge">
+      <div class="stat-item">
+        <span class="stat-label">Productos</span>
+        <span class="stat-value" id="totalProducts">0</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Stock total</span>
+        <span class="stat-value" id="totalStock">0</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Faltante*</span>
+        <span class="stat-value" id="totalMissing">0</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- PANEL DE CONTROL (AGREGAR / MODIFICAR) -->
+  <div class="control-panel">
+    <div class="panel-title">
+      <span>⚙️ Panel de Control · Administración de Etiquetas</span>
+    </div>
+    <div class="form-row">
+      <div class="input-group">
+        <label>Nombre del producto</label>
+        <input type="text" id="productNameInput" placeholder="Ej: Playera Estampada" autocomplete="off">
+      </div>
+      <div class="input-group">
+        <label>Etiqueta / Código</label>
+        <input type="text" id="productTagInput" placeholder="EJ: PLY-001" autocomplete="off">
+      </div>
+      <div class="input-group">
+        <label>Stock inicial</label>
+        <input type="number" id="productStockInput" value="0" min="0" step="1">
+      </div>
+      <div style="display: flex; gap: 12px;">
+        <button class="btn btn-primary" id="addProductBtn">
+          <span>➕</span> Agregar producto
+        </button>
+        <button class="btn btn-outline" id="resetDemoBtn" title="Cargar datos de ejemplo">
+          <span>🔄</span> Demo
+        </button>
+      </div>
+    </div>
+    <div style="font-size:0.8rem; color: var(--text-light); margin-top: 8px;">
+      * Faltante: cantidad bajo cero (cuando el stock es negativo)
+    </div>
+  </div>
+
+  <!-- TABLA DE INVENTARIO -->
+  <div class="inventory-section">
+    <div class="table-header">
+      <h2>📦 Inventario actual</h2>
+      <div class="flex gap-2">
+        <button class="btn btn-outline btn-sm" id="exportDataBtn" title="Copiar datos al portapapeles">📋 Exportar</button>
+        <button class="btn btn-outline btn-sm" id="clearAllBtn">🗑️ Vaciar</button>
+      </div>
+    </div>
+    
+    <table class="inventory-table" id="inventoryTable">
+      <thead>
+        <tr>
+          <th>Producto</th>
+          <th>Etiqueta</th>
+          <th>Existencia</th>
+          <th>Estado</th>
+          <th>Acciones (existencia / faltante)</th>
+          <th style="width: 60px;"></th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+        <!-- Se llena dinámicamente con JS -->
+      </tbody>
+    </table>
+
+    <div class="footer-actions">
+      <button class="btn btn-success btn-sm" id="bulkAddStockBtn" title="Agregar existencia a todos los productos">
+        ⬆️ Agregar +1 a todo
+      </button>
+      <button class="btn btn-warning btn-sm" id="bulkMissingBtn" title="Registrar faltante (-1) a todos los productos">
+        ⬇️ Faltante -1 a todo
+      </button>
+      <span style="flex:1"></span>
+      <span style="color: var(--text-light); font-size:0.85rem;">Doble clic en stock para editar manual</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function(){
+    "use strict";
+
+    // ---------- ESTADO DE LA APLICACIÓN ----------
+    let inventory = [];            // { id, name, tag, stock }
+    let nextId = 1000;
+
+    // Elementos DOM
+    const tbody = document.getElementById('tableBody');
+    const totalProductsSpan = document.getElementById('totalProducts');
+    const totalStockSpan = document.getElementById('totalStock');
+    const totalMissingSpan = document.getElementById('totalMissing');
+    
+    const nameInput = document.getElementById('productNameInput');
+    const tagInput = document.getElementById('productTagInput');
+    const stockInput = document.getElementById('productStockInput');
+    const addBtn = document.getElementById('addProductBtn');
+    const resetDemoBtn = document.getElementById('resetDemoBtn');
+    const exportBtn = document.getElementById('exportDataBtn');
+    const clearAllBtn = document.getElementById('clearAllBtn');
+    const bulkAddBtn = document.getElementById('bulkAddStockBtn');
+    const bulkMissingBtn = document.getElementById('bulkMissingBtn');
+
+    // ---------- PERSISTENCIA (localStorage) ----------
+    function saveToStorage() {
+      localStorage.setItem('inventoryAppData', JSON.stringify(inventory));
+      localStorage.setItem('inventoryNextId', nextId);
+    }
+
+    function loadFromStorage() {
+      const stored = localStorage.getItem('inventoryAppData');
+      if (stored) {
+        try {
+          inventory = JSON.parse(stored);
+        } catch(e){ inventory = []; }
+      } else {
+        // Datos de ejemplo iniciales
+        inventory = [
+          { id: 1001, name: 'Camiseta Algodón', tag: 'CAM-001', stock: 42 },
+          { id: 1002, name: 'Taza Cerámica', tag: 'TAZ-045', stock: 18 },
+          { id: 1003, name: 'Gorra Bordada', tag: 'GOR-112', stock: -3 },  // faltante
+          { id: 1004, name: 'Bolsa Ecológica', tag: 'BOL-ECO', stock: 27 },
+        ];
+      }
+      const storedId = localStorage.getItem('inventoryNextId');
+      nextId = storedId ? parseInt(storedId, 10) : 1005;
+      
+      // Si inventory está vacío después de cargar, ponemos demo
+      if (inventory.length === 0) {
+        inventory = [
+          { id: 1001, name: 'Camiseta Algodón', tag: 'CAM-001', stock: 42 },
+          { id: 1002, name: 'Taza Cerámica', tag: 'TAZ-045', stock: 18 },
+          { id: 1003, name: 'Gorra Bordada', tag: 'GOR-112', stock: -3 },
+          { id: 1004, name: 'Bolsa Ecológica', tag: 'BOL-ECO', stock: 27 },
+        ];
+        nextId = 1005;
+      }
+    }
+
+    // ---------- CÁLCULOS DE ESTADÍSTICAS ----------
+    function calculateStats() {
+      const totalProducts = inventory.length;
+      const totalStock = inventory.reduce((sum, p) => sum + p.stock, 0);
+      // Faltante: suma de stocks negativos (valor absoluto)
+      const totalMissing = inventory.reduce((sum, p) => sum + (p.stock < 0 ? Math.abs(p.stock) : 0), 0);
+      return { totalProducts, totalStock, totalMissing };
+    }
+
+    function updateStatsUI() {
+      const stats = calculateStats();
+      totalProductsSpan.textContent = stats.totalProducts;
+      totalStockSpan.textContent = stats.totalStock;
+      totalMissingSpan.textContent = stats.totalMissing;
+    }
+
+    // ---------- RENDERIZAR TABLA ----------
+    function renderTable() {
+      if (!tbody) return;
+      
+      if (inventory.length === 0) {
+        tbody.innerHTML = `<tr class="empty-row"><td colspan="6">✨ No hay productos. Usa el panel de control para agregar etiquetas.</td></tr>`;
+        updateStatsUI();
+        return;
+      }
+
+      let html = '';
+      inventory.sort((a, b) => a.name.localeCompare(b.name));
+      
+      inventory.forEach(prod => {
+        const stock = prod.stock;
+        const stockClass = stock < 0 ? 'stock-low' : (stock > 10 ? 'stock-ok' : '');
+        const estado = stock < 0 ? '🔴 Faltante' : (stock === 0 ? '⚠️ Agotado' : '🟢 En existencia');
+        
+        html += `
+          <tr data-id="${prod.id}">
+            <td class="product-cell">${escapeHtml(prod.name) || '—'}</td>
+            <td><span class="tag-badge">${escapeHtml(prod.tag) || 'SIN ETIQUETA'}</span></td>
+            <td class="stock-value ${stockClass}" ondblclick="editStockDirectly(${prod.id})" title="Doble clic para editar">${stock}</td>
+            <td>${estado}</td>
+            <td>
+              <div class="action-group">
+                <input type="number" id="qty-${prod.id}" class="qty-input" value="1" min="1" step="1" style="width:70px;">
+                <button class="btn btn-success btn-sm" onclick="adjustStock(${prod.id}, 'add')" title="Agregar existencia">➕ Existencia</button>
+                <button class="btn btn-warning btn-sm" onclick="adjustStock(${prod.id}, 'subtract')" title="Registrar faltante">➖ Faltante</button>
+              </div>
+            </td>
+            <td>
+              <button class="btn btn-outline btn-sm" onclick="editProductPrompt(${prod.id})" style="padding:6px 10px;">✏️</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteProduct(${prod.id})" style="padding:6px 10px;">🗑️</button>
+            </td>
+          </tr>
+        `;
+      });
+      
+      tbody.innerHTML = html;
+      updateStatsUI();
+      saveToStorage();
+    }
+
+    // Helper para escapar HTML
+    function escapeHtml(text) {
+      if (!text) return text;
+      return String(text).replace(/[&<>"]/g, function(c) {
+        if (c === '&') return '&amp;';
+        if (c === '<') return '&lt;';
+        if (c === '>') return '&gt;';
+        if (c === '"') return '&quot;';
+        return c;
+      });
+    }
+
+    // ---------- FUNCIONES DE MANIPULACIÓN (globales para onclick) ----------
+    window.adjustStock = function(productId, operation) {
+      const product = inventory.find(p => p.id === productId);
+      if (!product) return;
+      
+      const qtyInput = document.getElementById(`qty-${productId}`);
+      let qty = qtyInput ? parseInt(qtyInput.value, 10) : 1;
+      if (isNaN(qty) || qty < 1) qty = 1;
+      
+      if (operation === 'add') {
+        product.stock += qty;
+      } else if (operation === 'subtract') {
+        product.stock -= qty;   // faltante = restar existencia
+      }
+      
+      renderTable();
+    };
+
+    window.editStockDirectly = function(productId) {
+      const product = inventory.find(p => p.id === productId);
+      if (!product) return;
+      const newStock = prompt(`Editar stock de "${product.name}"`, product.stock);
+      if (newStock !== null) {
+        const parsed = parseInt(newStock, 10);
+        if (!isNaN(parsed)) {
+          product.stock = parsed;
+          renderTable();
+        } else {
+          alert('Ingresa un número válido.');
+        }
+      }
+    };
+
+    window.editProductPrompt = function(productId) {
+      const product = inventory.find(p => p.id === productId);
+      if (!product) return;
+      const newName = prompt('Nuevo nombre del producto:', product.name);
+      if (newName !== null && newName.trim() !== '') {
+        product.name = newName.trim();
+      }
+      const newTag = prompt('Nueva etiqueta / código:', product.tag);
+      if (newTag !== null) {
+        product.tag = newTag.trim() || product.tag;
+      }
+      renderTable();
+    };
+
+    window.deleteProduct = function(productId) {
+      if (confirm('¿Eliminar este producto permanentemente?')) {
+        inventory = inventory.filter(p => p.id !== productId);
+        renderTable();
+      }
+    };
+
+    // ---------- AGREGAR NUEVO PRODUCTO ----------
+    function addNewProduct() {
+      const name = nameInput.value.trim();
+      const tag = tagInput.value.trim();
+      let stock = parseInt(stockInput.value, 10);
+      
+      if (!name) {
+        alert('El nombre del producto es obligatorio.');
+        return;
+      }
+      if (isNaN(stock)) stock = 0;
+      
+      const newProduct = {
+        id: nextId++,
+        name: name,
+        tag: tag || `ETQ-${nextId}`,
+        stock: stock
+      };
+      
+      inventory.push(newProduct);
+      renderTable();
+      
+      // Limpiar campos
+      nameInput.value = '';
+      tagInput.value = '';
+      stockInput.value = '0';
+      nameInput.focus();
+    }
+
+    // ---------- CARGA DEMO ----------
+    function loadDemoData() {
+      inventory = [
+        { id: 1001, name: 'Camiseta Algodón', tag: 'CAM-001', stock: 42 },
+        { id: 1002, name: 'Taza Cerámica', tag: 'TAZ-045', stock: 18 },
+        { id: 1003, name: 'Gorra Bordada', tag: 'GOR-112', stock: -3 },
+        { id: 1004, name: 'Bolsa Ecológica', tag: 'BOL-ECO', stock: 27 },
+        { id: 1005, name: 'Libreta Reciclada', tag: 'LIB-202', stock: 5 },
+      ];
+      nextId = 1006;
+      renderTable();
+    }
+
+    // ---------- ACCIONES MASIVAS ----------
+    function bulkAddStock() {
+      inventory.forEach(p => p.stock += 1);
+      renderTable();
+    }
+
+    function bulkSubtractStock() {
+      inventory.forEach(p => p.stock -= 1);
+      renderTable();
+    }
+
+    function clearAllInventory() {
+      if (confirm('¿Eliminar TODOS los productos? Esta acción no se puede deshacer.')) {
+        inventory = [];
+        renderTable();
+      }
+    }
+
+    function exportData() {
+      const dataStr = JSON.stringify(inventory, null, 2);
+      navigator.clipboard?.writeText(dataStr).then(() => {
+        alert('📋 Datos del inventario copiados al portapapeles (formato JSON).');
+      }).catch(() => {
+        prompt('Copia manualmente los datos:', dataStr);
+      });
+    }
+
+    // ---------- INICIALIZAR ----------
+    function init() {
+      loadFromStorage();
+      renderTable();
+      
+      // Event listeners
+      addBtn.addEventListener('click', addNewProduct);
+      resetDemoBtn.addEventListener('click', loadDemoData);
+      exportBtn.addEventListener('click', exportData);
+      clearAllBtn.addEventListener('click', clearAllInventory);
+      bulkAddBtn.addEventListener('click', bulkAddStock);
+      bulkMissingBtn.addEventListener('click', bulkSubtractStock);
+      
+      // Permitir Enter en inputs
+      [nameInput, tagInput, stockInput].forEach(input => {
+        input.addEventListener('keypress', (e) => {
+          if (e.key === 'Enter') addNewProduct();
+        });
+      });
+    }
+
+    init();
+  })();
+</script>
+</body>
+</html>
